@@ -5,7 +5,18 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun SearchScreen(
+    movies: List<Movie>,
     onMovieClick: (Int) -> Unit
 ) {
-    Text(text = "Search Movies")
+    Column {
+        movies.forEach { movie ->
+            Button(
+                onClick = {
+                    onMovieClick(movie.id)
+                }
+            ) {
+                Text(movie.title)
+            }
+        }
+    }
 }

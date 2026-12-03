@@ -9,7 +9,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(onLoginClick: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
@@ -48,10 +48,10 @@ fun HomeScreen() {
 
         Button(
             onClick = {
-                message = if (email.isBlank() || password.isBlank()) {
-                    "Remplis tous les champs"
+                if (email.isBlank() || password.isBlank()) {
+                    message = "Remplis tous les champs"
                 } else {
-                    "Connecté !"
+                    onLoginClick()
                 }
             },
             modifier = Modifier.fillMaxWidth()

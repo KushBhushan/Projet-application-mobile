@@ -10,3 +10,4 @@ fun MovieDetailsScreen(
 ) {
     Text(text = "Movie Details: $movieId")
 }
+

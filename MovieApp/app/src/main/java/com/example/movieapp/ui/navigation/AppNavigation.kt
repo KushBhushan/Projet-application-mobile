@@ -23,11 +23,16 @@ fun AppNavigation() {
     ) {
 
         composable(route = MovieAppScreen.Home.name) {
-            HomeScreen()
+            HomeScreen(
+                onLoginClick = {
+                    navController.navigate(MovieAppScreen.Search.name)
+                }
+            )
         }
 
         composable(MovieAppScreen.Search.name) {
             SearchScreen(
+                movies = movies,
                 onMovieClick = { id ->
                     navController.navigate(
                         "${MovieAppScreen.Details.name}/$id"
