@@ -63,5 +63,11 @@ fun HomeScreen(onLoginClick: () -> Unit) {
             Spacer(modifier = Modifier.height(12.dp))
             Text(message)
         }
+
+        Button(
+            onClick = onLoginClick
+        ) {
+            Text("Continue as Guest")
+        }
     }
 }
