@@ -14,8 +14,12 @@ import android.util.Log
 
 data class MovieUiState(
     val popularMovies: List<Movie> = emptyList(),
+    val nowPlayingMovies: List<Movie> = emptyList(),
+    val upcomingMovies: List<Movie> = emptyList(),
+    val topRatedMovies: List<Movie> = emptyList(),
     val searchResults: List<Movie> = emptyList(),
     val selectedMovie: Movie? = null,
+    val topListMovies: List<Movie> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -29,7 +33,7 @@ class MovieViewModel : ViewModel() {
     val uiState: StateFlow<MovieUiState> = _uiState
 
     init {
-        loadPopularMovies()
+        loadHomeMovies()
     }
 
 //    fun loadPopularMovies() {
@@ -137,6 +141,61 @@ fun loadPopularMovies() {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
                     error = e.message ?: "An error occurred"
+                )
+            }
+        }
+    }
+
+    fun loadTopListMovies(movieIds: List<Int>) {
+        viewModelScope.launch {
+            try {
+                val movies = movieIds.mapNotNull { id ->
+                    try {
+                        repository.getMovieDetails(id)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+
+                _uiState.value = _uiState.value.copy(
+                    topListMovies = movies
+                )
+
+            } catch (e: CancellationException) {
+                throw e
+            }
+        }
+    }
+
+    fun loadHomeMovies() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                error = null
+            )
+
+            try {
+                val popular = repository.getPopularMovies()
+                val nowPlaying = repository.getNowPlayingMovies()
+                val upcoming = repository.getUpcomingMovies()
+                val topRated = repository.getTopRatedMovies()
+
+                _uiState.value = _uiState.value.copy(
+                    popularMovies = popular,
+                    nowPlayingMovies = nowPlaying,
+                    upcomingMovies = upcoming,
+                    topRatedMovies = topRated,
+                    isLoading = false
+                )
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = e.message ?: "Unable to load movies"
                 )
             }
         }
