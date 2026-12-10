@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -132,10 +133,13 @@ fun ProfileScreen(
             onClick = {
                 selectedRole = ProfileRole.CRITIC
             },
+            colors = CardDefaults.cardColors(
+                containerColor = Color(0xFFE8DEF8)
+            ),
             border = if (selectedRole == ProfileRole.CRITIC) {
                 androidx.compose.foundation.BorderStroke(
                     2.dp,
-                    MaterialTheme.colorScheme.primary
+                    Color(0xFF673AB7)
                 )
             } else null
         ) {
@@ -287,7 +291,14 @@ fun ProfileItem(
     onDelete: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (profile.role == ProfileRole.CRITIC) {
+                Color(0xFFE8DEF8)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant
+            }
+        )
     ) {
         Column(
             modifier = Modifier.padding(12.dp)

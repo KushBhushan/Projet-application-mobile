@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.movieapp.data.local.Profile
 import com.example.movieapp.data.local.ProfileRole
@@ -55,7 +56,14 @@ fun ChooseProfileScreen(
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onProfileSelected(profile) }
+                            .clickable { onProfileSelected(profile) },
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (profile.role == ProfileRole.CRITIC) {
+                                Color(0xFFE8DEF8)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            }
+                        )
                     ) {
                         Row(
                             modifier = Modifier.padding(16.dp),
@@ -64,7 +72,11 @@ fun ChooseProfileScreen(
                             Surface(
                                 modifier = Modifier.size(48.dp),
                                 shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer
+                                color = if (profile.role == ProfileRole.CRITIC) {
+                                    Color(0xFF673AB7)
+                                } else {
+                                    MaterialTheme.colorScheme.primaryContainer
+                                }
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(

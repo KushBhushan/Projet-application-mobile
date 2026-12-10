@@ -21,22 +21,31 @@ private val DarkColorScheme = darkColorScheme(
     error = ErrorColor
 )
 
-
+private val CriticColorScheme = darkColorScheme(
+    primary = CriticPrimary,
+    background = CriticBackground,
+    surface = CriticSurface,
+    surfaceVariant = CriticSurface,
+    onPrimary = CriticBackground,
+    onBackground = TextPrimary,
+    onSurface = TextPrimary,
+    onSurfaceVariant = TextSecondary,
+    error = ErrorColor
+)
 
 @Composable
 fun MovieAppTheme(
+    isCritic: Boolean = false,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
+        isCritic -> CriticColorScheme
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
-        darkTheme -> DarkColorScheme
         else -> DarkColorScheme
     }
 

@@ -25,6 +25,7 @@ import com.example.movieapp.ui.screens.SearchScreen
 import com.example.movieapp.ui.screens.MovieDetailsScreen
 import com.example.movieapp.ui.screens.ProfileScreen
 import com.example.movieapp.ui.screens.TopMoviesScreen
+import com.example.movieapp.ui.theme.MovieAppTheme
 import com.example.movieapp.ui.viewmodel.MovieViewModel
 import com.example.movieapp.ui.viewmodel.ProfileViewModel
 import com.example.movieapp.ui.viewmodel.TopMovieViewModel
@@ -55,6 +56,8 @@ fun AppNavigation(
         it.role == ProfileRole.CURATOR
     }
 
+    val isCritic = activeProfile?.role == ProfileRole.CRITIC
+
     val curatorMoviesFlow = remember(curatorProfile?.id) {
         if (curatorProfile != null) {
             topMovieViewModel.getTopMovies(curatorProfile.id)
@@ -67,70 +70,20 @@ fun AppNavigation(
         initial = emptyList()
     )
 
-    Row(modifier = Modifier.fillMaxSize()) {
-        // 1. Tablet / Foldable Navigation: Side NavigationRail
-        if (isExpandedScreen && activeProfile != null) {
-            NavigationRail {
-                Spacer(Modifier.weight(1f))
+    MovieAppTheme(isCritic = isCritic) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Row(modifier = Modifier.fillMaxSize()) {
+                // 1. Tablet / Foldable Navigation: Side NavigationRail
+                if (isExpandedScreen && activeProfile != null) {
+                    NavigationRail(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    ) {
+                        Spacer(Modifier.weight(1f))
 
-                NavigationRailItem(
-                    selected = currentRoute == MovieAppScreen.Home.name,
-                    onClick = {
-                        navController.navigate(MovieAppScreen.Home.name) {
-                            launchSingleTop = true
-                        }
-                    },
-                    icon = { Text("⌂") },
-                    label = { Text("Home") }
-                )
-
-                NavigationRailItem(
-                    selected = currentRoute == MovieAppScreen.Search.name,
-                    onClick = {
-                        navController.navigate(MovieAppScreen.Search.name) {
-                            launchSingleTop = true
-                        }
-                    },
-                    icon = { Text("⌕") },
-                    label = { Text("Search") }
-                )
-
-                if (curatorProfile != null) {
-                    NavigationRailItem(
-                        selected = currentRoute == MovieAppScreen.TopMovies.name,
-                        onClick = {
-                            navController.navigate(MovieAppScreen.TopMovies.name) {
-                                launchSingleTop = true
-                            }
-                        },
-                        icon = { Text("★") },
-                        label = { Text("Top 10") }
-                    )
-                }
-
-                NavigationRailItem(
-                    selected = currentRoute == MovieAppScreen.Profile.name,
-                    onClick = {
-                        navController.navigate(MovieAppScreen.Profile.name) {
-                            launchSingleTop = true
-                        }
-                    },
-                    icon = { Text("●") },
-                    label = { Text("Profile") }
-                )
-
-                Spacer(Modifier.weight(1f))
-            }
-        }
-
-        // 2. Main Screen Content + Phone Bottom NavigationBar
-        Scaffold(
-            modifier = Modifier.weight(1f),
-            bottomBar = {
-                if (!isExpandedScreen && activeProfile != null) {
-                    NavigationBar {
-
-                        NavigationBarItem(
+                        NavigationRailItem(
                             selected = currentRoute == MovieAppScreen.Home.name,
                             onClick = {
                                 navController.navigate(MovieAppScreen.Home.name) {
@@ -141,7 +94,7 @@ fun AppNavigation(
                             label = { Text("Home") }
                         )
 
-                        NavigationBarItem(
+                        NavigationRailItem(
                             selected = currentRoute == MovieAppScreen.Search.name,
                             onClick = {
                                 navController.navigate(MovieAppScreen.Search.name) {
@@ -153,7 +106,7 @@ fun AppNavigation(
                         )
 
                         if (curatorProfile != null) {
-                            NavigationBarItem(
+                            NavigationRailItem(
                                 selected = currentRoute == MovieAppScreen.TopMovies.name,
                                 onClick = {
                                     navController.navigate(MovieAppScreen.TopMovies.name) {
@@ -165,7 +118,7 @@ fun AppNavigation(
                             )
                         }
 
-                        NavigationBarItem(
+                        NavigationRailItem(
                             selected = currentRoute == MovieAppScreen.Profile.name,
                             onClick = {
                                 navController.navigate(MovieAppScreen.Profile.name) {
@@ -175,115 +128,176 @@ fun AppNavigation(
                             icon = { Text("●") },
                             label = { Text("Profile") }
                         )
+
+                        Spacer(Modifier.weight(1f))
                     }
                 }
-            }
-        ) { innerPadding ->
 
-            NavHost(
-                navController = navController,
-                startDestination = "ChooseProfile",
-                modifier = Modifier.padding(innerPadding)
-            ) {
+                // 2. Main Screen Content + Phone Bottom NavigationBar
+                Scaffold(
+                    modifier = Modifier.weight(1f),
+                    containerColor = MaterialTheme.colorScheme.background,
+                    bottomBar = {
+                        if (!isExpandedScreen && activeProfile != null) {
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surface
+                            ) {
+                                NavigationBarItem(
+                                    selected = currentRoute == MovieAppScreen.Home.name,
+                                    onClick = {
+                                        navController.navigate(MovieAppScreen.Home.name) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    icon = { Text("⌂") },
+                                    label = { Text("Home") }
+                                )
 
-                composable("ChooseProfile") {
-                    ChooseProfileScreen(
-                        profiles = profiles,
+                                NavigationBarItem(
+                                    selected = currentRoute == MovieAppScreen.Search.name,
+                                    onClick = {
+                                        navController.navigate(MovieAppScreen.Search.name) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    icon = { Text("⌕") },
+                                    label = { Text("Search") }
+                                )
 
-                        onProfileSelected = { profile ->
-                            activeProfile = profile
-
-                            navController.navigate(MovieAppScreen.Home.name) {
-                                popUpTo("ChooseProfile") {
-                                    inclusive = true
+                                if (curatorProfile != null) {
+                                    NavigationBarItem(
+                                        selected = currentRoute == MovieAppScreen.TopMovies.name,
+                                        onClick = {
+                                            navController.navigate(MovieAppScreen.TopMovies.name) {
+                                                launchSingleTop = true
+                                            }
+                                        },
+                                        icon = { Text("★") },
+                                        label = { Text("Top 10") }
+                                    )
                                 }
-                            }
-                        },
 
-                        onCreateProfileClick = {
-                            navController.navigate(MovieAppScreen.Profile.name)
-                        }
-                    )
-                }
-
-                composable(MovieAppScreen.Home.name) {
-                    HomeScreen(
-                        uiState = uiState,
-                        onMovieClick = { id ->
-                            navController.navigate(
-                                "${MovieAppScreen.Details.name}/$id"
-                            )
-                        }
-                    )
-                }
-
-                composable(MovieAppScreen.Search.name) {
-                    SearchScreen(
-                        movies = uiState.popularMovies,
-                        searchResults = uiState.searchResults,
-                        isLoading = uiState.isLoading,
-                        error = uiState.error,
-
-                        onSearch = { query ->
-                            movieViewModel.searchMovies(query)
-                        },
-
-                        onMovieClick = { id ->
-                            navController.navigate(
-                                "${MovieAppScreen.Details.name}/$id"
-                            )
-                        }
-                    )
-                }
-
-                composable(
-                    route = "${MovieAppScreen.Details.name}/{movieId}",
-                    arguments = listOf(
-                        navArgument("movieId") {
-                            type = NavType.IntType
-                        }
-                    )
-                ) { entry ->
-
-                    val movieId = entry.arguments?.getInt("movieId") ?: 0
-
-                    LaunchedEffect(movieId) {
-                        movieViewModel.loadMovieDetails(movieId)
-                    }
-
-                    MovieDetailsScreen(
-                        movie = uiState.selectedMovie,
-                        isLoading = uiState.isLoading,
-                        error = uiState.error,
-
-                        onAddToTop10 = if (curatorProfile != null) {
-                            {
-                                topMovieViewModel.addMovie(
-                                    profileId = curatorProfile.id,
-                                    movieId = movieId
+                                NavigationBarItem(
+                                    selected = currentRoute == MovieAppScreen.Profile.name,
+                                    onClick = {
+                                        navController.navigate(MovieAppScreen.Profile.name) {
+                                            launchSingleTop = true
+                                        }
+                                    },
+                                    icon = { Text("●") },
+                                    label = { Text("Profile") }
                                 )
                             }
-                        } else null,
+                        }
+                    }
+                ) { innerPadding ->
 
-                        isAlreadyInTop10 = curatorMovies.any {
-                            it.movieId == movieId
-                        },
+                    NavHost(
+                        navController = navController,
+                        startDestination = "ChooseProfile",
+                        modifier = Modifier.padding(innerPadding)
+                    ) {
 
-                        isTop10Full = curatorMovies.size >= 10
-                    )
-                }
+                        composable("ChooseProfile") {
+                            ChooseProfileScreen(
+                                profiles = profiles,
 
-                composable(MovieAppScreen.Profile.name) {
-                    ProfileScreen()
-                }
+                                onProfileSelected = { profile ->
+                                    activeProfile = profile
 
-                composable(MovieAppScreen.TopMovies.name) {
-                    if (curatorProfile != null) {
-                        TopMoviesScreen(
-                            profileId = curatorProfile.id
-                        )
-                    } else {
-                        Text("Only Movie Curators can access this page.")
+                                    navController.navigate(MovieAppScreen.Home.name) {
+                                        popUpTo("ChooseProfile") {
+                                            inclusive = true
+                                        }
+                                    }
+                                },
+
+                                onCreateProfileClick = {
+                                    navController.navigate(MovieAppScreen.Profile.name)
+                                }
+                            )
+                        }
+
+                        composable(MovieAppScreen.Home.name) {
+                            HomeScreen(
+                                uiState = uiState,
+                                onMovieClick = { id ->
+                                    navController.navigate(
+                                        "${MovieAppScreen.Details.name}/$id"
+                                    )
+                                }
+                            )
+                        }
+
+                        composable(MovieAppScreen.Search.name) {
+                            SearchScreen(
+                                movies = uiState.popularMovies,
+                                searchResults = uiState.searchResults,
+                                isLoading = uiState.isLoading,
+                                error = uiState.error,
+
+                                onSearch = { query ->
+                                    movieViewModel.searchMovies(query)
+                                },
+
+                                onMovieClick = { id ->
+                                    navController.navigate(
+                                        "${MovieAppScreen.Details.name}/$id"
+                                    )
+                                }
+                            )
+                        }
+
+                        composable(
+                            route = "${MovieAppScreen.Details.name}/{movieId}",
+                            arguments = listOf(
+                                navArgument("movieId") {
+                                    type = NavType.IntType
+                                }
+                            )
+                        ) { entry ->
+
+                            val movieId = entry.arguments?.getInt("movieId") ?: 0
+
+                            LaunchedEffect(movieId) {
+                                movieViewModel.loadMovieDetails(movieId)
+                            }
+
+                            MovieDetailsScreen(
+                                movie = uiState.selectedMovie,
+                                isLoading = uiState.isLoading,
+                                error = uiState.error,
+
+                                onAddToTop10 = if (curatorProfile != null) {
+                                    {
+                                        topMovieViewModel.addMovie(
+                                            profileId = curatorProfile.id,
+                                            movieId = movieId
+                                        )
+                                    }
+                                } else null,
+
+                                isAlreadyInTop10 = curatorMovies.any {
+                                    it.movieId == movieId
+                                },
+
+                                isTop10Full = curatorMovies.size >= 10
+                            )
+                        }
+
+                        composable(MovieAppScreen.Profile.name) {
+                            ProfileScreen()
+                        }
+
+                        composable(MovieAppScreen.TopMovies.name) {
+                            if (curatorProfile != null) {
+                                TopMoviesScreen(
+                                    profileId = curatorProfile.id
+                                )
+                            } else {
+                                Text("Only Movie Curators can access this page.")
+                            }
+                        }
                     }
                 }
             }
