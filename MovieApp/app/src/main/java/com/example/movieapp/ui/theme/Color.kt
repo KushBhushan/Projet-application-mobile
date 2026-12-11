@@ -9,7 +9,12 @@ val TextPrimary = Color(0xFFFFFFFF)
 val TextSecondary = Color(0xFF999BA6)
 val ErrorColor = Color(0xFFD9534F)
 
-// Movie Critic purple theme
-val CriticBackground = Color(0xFF1E1033)
-val CriticSurface = Color(0xFF2E1A4D)
-val CriticPrimary = Color(0xFFC59BFF)
+// Purple theme
+val PurpleBackground = Color(0xFF1E1033)
+val PurpleSurface = Color(0xFF2E1A4D)
+val PurplePrimary = Color(0xFFC59BFF)
+
+// Blue theme
+val BlueBackground = Color(0xFF101D33)
+val BlueSurface = Color(0xFF1B3152)
+val BluePrimary = Color(0xFF80B7FF)

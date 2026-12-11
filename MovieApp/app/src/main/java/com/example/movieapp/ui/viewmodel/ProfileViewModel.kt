@@ -8,6 +8,7 @@ import com.example.movieapp.data.local.ProfileDatabase
 import com.example.movieapp.data.repository.ProfileRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import com.example.movieapp.data.local.ProfileRole
 import kotlinx.coroutines.launch
 
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
@@ -34,7 +35,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 id = id ?: 0,
                 name = name,
                 photoUri = photoUri,
-                role = role
+                role = ProfileRole.normalize(role)
             )
 
             if (id == null) {

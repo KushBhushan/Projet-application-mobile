@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.movieapp.data.local.Profile
 import com.example.movieapp.data.local.ProfileRole
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import coil.compose.AsyncImage
 
 @Composable
 fun ChooseProfileScreen(
@@ -58,10 +61,12 @@ fun ChooseProfileScreen(
                             .fillMaxWidth()
                             .clickable { onProfileSelected(profile) },
                         colors = CardDefaults.cardColors(
-                            containerColor = if (profile.role == ProfileRole.CRITIC) {
-                                Color(0xFFE8DEF8)
+                            containerColor = if (
+                                ProfileRole.normalize(profile.role) == ProfileRole.PURPLE
+                            ) {
+                                Color(0xFF2E1A4D)
                             } else {
-                                MaterialTheme.colorScheme.surfaceVariant
+                                Color(0xFF1B3152)
                             }
                         )
                     ) {
@@ -69,20 +74,33 @@ fun ChooseProfileScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                modifier = Modifier.size(48.dp),
-                                shape = CircleShape,
-                                color = if (profile.role == ProfileRole.CRITIC) {
-                                    Color(0xFF673AB7)
-                                } else {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(
-                                        text = profile.name.firstOrNull()?.uppercase() ?: "?",
-                                        style = MaterialTheme.typography.titleLarge
-                                    )
+                            if (profile.photoUri != null) {
+                                AsyncImage(
+                                    model = profile.photoUri,
+                                    contentDescription = profile.name,
+                                    modifier = Modifier
+                                        .size(65.dp)
+                                        .clip(CircleShape),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Surface(
+                                    modifier = Modifier.size(65.dp),
+                                    shape = CircleShape,
+                                    color = if (
+                                        ProfileRole.normalize(profile.role) == ProfileRole.PURPLE
+                                    ) {
+                                        Color(0xFF673AB7)
+                                    } else {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = profile.name.firstOrNull()?.uppercase() ?: "?",
+                                            style = MaterialTheme.typography.titleLarge
+                                        )
+                                    }
                                 }
                             }
 
@@ -91,16 +109,16 @@ fun ChooseProfileScreen(
                             Column {
                                 Text(
                                     text = profile.name,
-                                    style = MaterialTheme.typography.titleMedium
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = Color.White
                                 )
 
                                 Text(
-                                    text = if (profile.role == ProfileRole.CURATOR)
-                                        "Movie Curator"
-                                    else
-                                        "Movie Critic",
+                                    text = if (
+                                        ProfileRole.normalize(profile.role) == ProfileRole.PURPLE
+                                    ) "Purple" else "Blue",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.secondary
+                                    color = Color.White
                                 )
                             }
                         }

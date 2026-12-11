@@ -25,6 +25,7 @@ import com.example.movieapp.ui.viewmodel.ProfileViewModel
 
 @Composable
 fun ProfileScreen(
+    onSwitchProfile: () -> Unit,
     profileViewModel: ProfileViewModel = viewModel()
 ) {
     val profiles by profileViewModel.profiles.collectAsState()
@@ -33,7 +34,7 @@ fun ProfileScreen(
 
     var name by remember { mutableStateOf("") }
     var selectedRole by remember {
-        mutableStateOf(ProfileRole.CURATOR)
+        mutableStateOf(ProfileRole.BLUE)
     }
     var photoUri by remember { mutableStateOf<String?>(null) }
     var editingId by remember { mutableStateOf<Int?>(null) }
@@ -61,6 +62,14 @@ fun ProfileScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
+        OutlinedButton(
+            onClick = onSwitchProfile,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Switch Profile")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = if (editingId == null) "Create Profile" else "Edit Profile",
@@ -79,22 +88,24 @@ fun ProfileScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Choose your role",
+            text = "Choose your background",
             style = MaterialTheme.typography.titleMedium
         )
 
-        // Movie Curator
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp),
             onClick = {
-                selectedRole = ProfileRole.CURATOR
+                selectedRole = ProfileRole.PURPLE
             },
-            border = if (selectedRole == ProfileRole.CURATOR) {
+            colors = CardDefaults.cardColors(
+                containerColor = Color(0xFF2E1A4D)
+            ),
+            border = if (selectedRole == ProfileRole.PURPLE) {
                 androidx.compose.foundation.BorderStroke(
                     2.dp,
-                    MaterialTheme.colorScheme.primary
+                    Color(0xFFC59BFF)
                 )
             } else null
         ) {
@@ -103,43 +114,34 @@ fun ProfileScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = selectedRole == ProfileRole.CURATOR,
+                    selected = selectedRole == ProfileRole.PURPLE,
                     onClick = {
-                        selectedRole = ProfileRole.CURATOR
+                        selectedRole = ProfileRole.PURPLE
                     }
                 )
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Column {
-                    Text(
-                        text = "Movie Curator",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    Text(
-                        text = "Create and manage your Top 10 movies list.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+                Text(
+                    text = "Purple",
+                    color = Color.White,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
 
-        // Movie Critic
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 4.dp),
             onClick = {
-                selectedRole = ProfileRole.CRITIC
+                selectedRole = ProfileRole.BLUE
             },
             colors = CardDefaults.cardColors(
-                containerColor = Color(0xFFE8DEF8)
+                containerColor = Color(0xFF1B3152)
             ),
-            border = if (selectedRole == ProfileRole.CRITIC) {
+            border = if (selectedRole == ProfileRole.BLUE) {
                 androidx.compose.foundation.BorderStroke(
                     2.dp,
-                    Color(0xFF673AB7)
+                    Color(0xFF80B7FF)
                 )
             } else null
         ) {
@@ -148,25 +150,17 @@ fun ProfileScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = selectedRole == ProfileRole.CRITIC,
+                    selected = selectedRole == ProfileRole.BLUE,
                     onClick = {
-                        selectedRole = ProfileRole.CRITIC
+                        selectedRole = ProfileRole.BLUE
                     }
                 )
 
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Column {
-                    Text(
-                        text = "Movie Critic",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    Text(
-                        text = "Browse and rate other users' Top 10 lists.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+                Text(
+                    text = "Blue",
+                    color = Color.White,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
 
@@ -211,7 +205,7 @@ fun ProfileScreen(
                     )
 
                     name = ""
-                    selectedRole = ProfileRole.CURATOR
+                    selectedRole = ProfileRole.BLUE
                     photoUri = null
                     editingId = null
                 }
@@ -229,7 +223,7 @@ fun ProfileScreen(
             TextButton(
                 onClick = {
                     name = ""
-                    selectedRole = ProfileRole.CURATOR
+                    selectedRole = ProfileRole.BLUE
                     photoUri = null
                     editingId = null
                 },
@@ -264,7 +258,7 @@ fun ProfileScreen(
                     onEdit = {
                         editingId = profile.id
                         name = profile.name
-                        selectedRole = profile.role
+                        selectedRole = ProfileRole.normalize(profile.role)
                         photoUri = profile.photoUri
                     },
 
@@ -274,7 +268,7 @@ fun ProfileScreen(
                         if (editingId == profile.id) {
                             editingId = null
                             name = ""
-                            selectedRole = ProfileRole.CURATOR
+                            selectedRole = ProfileRole.BLUE
                             photoUri = null
                         }
                     }
@@ -293,10 +287,12 @@ fun ProfileItem(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (profile.role == ProfileRole.CRITIC) {
-                Color(0xFFE8DEF8)
+            containerColor = if (
+                ProfileRole.normalize(profile.role) == ProfileRole.PURPLE
+            ) {
+                Color(0xFF2E1A4D)
             } else {
-                MaterialTheme.colorScheme.surfaceVariant
+                Color(0xFF1B3152)
             }
         )
     ) {
@@ -345,12 +341,9 @@ fun ProfileItem(
                     )
 
                     Text(
-                        text = if (profile.role == ProfileRole.CURATOR) {
-                            "Movie Curator"
-                        } else {
-                            "Movie Critic"
-                        },
-                        style = MaterialTheme.typography.bodyMedium
+                        text = ProfileRole.normalize(profile.role),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White
                     )
                 }
             }

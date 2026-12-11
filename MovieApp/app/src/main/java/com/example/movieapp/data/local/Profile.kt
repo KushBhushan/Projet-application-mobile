@@ -4,8 +4,18 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 object ProfileRole {
-    const val CURATOR = "CURATOR"
-    const val CRITIC = "CRITIC"
+    const val PURPLE = "PURPLE"
+    const val BLUE = "BLUE"
+
+    // Support profiles saved by the old version of the app.
+    fun normalize(role: String): String {
+        return when (role) {
+            "CRITIC" -> PURPLE
+            "CURATOR" -> BLUE
+            PURPLE -> PURPLE
+            else -> BLUE
+        }
+    }
 }
 
 @Entity(tableName = "profiles")

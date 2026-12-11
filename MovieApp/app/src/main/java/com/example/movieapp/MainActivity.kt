@@ -30,13 +30,6 @@ class MainActivity : ComponentActivity() {
 fun MovieApp(
     windowWidthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact
 ) {
-    MovieAppTheme {
-        AppNavigation(windowWidthSizeClass = windowWidthSizeClass)
-    }
+    AppNavigation(windowWidthSizeClass = windowWidthSizeClass)
 }
 
-@Preview(showBackground = true)
-@Composable
-fun MovieAppPreview() {
-    MovieApp(windowWidthSizeClass = WindowWidthSizeClass.Compact)
-}
