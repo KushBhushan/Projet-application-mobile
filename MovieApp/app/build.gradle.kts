@@ -83,6 +83,10 @@ dependencies {
     // Window sizing for phones and tablets
     implementation("androidx.compose.material3:material3-window-size-class")
 
+    // Tests
+    testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
