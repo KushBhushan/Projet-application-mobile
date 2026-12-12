@@ -67,13 +67,13 @@ dependencies {
     // Retrofit: API requests
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
 
-// Converts JSON responses into Kotlin objects
+    // Converts JSON responses into Kotlin objects
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 
-// HTTP client
+    // HTTP client
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-// Allows ViewModels to be used in Compose
+    // Allows ViewModels to be used in Compose
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
     // Room
