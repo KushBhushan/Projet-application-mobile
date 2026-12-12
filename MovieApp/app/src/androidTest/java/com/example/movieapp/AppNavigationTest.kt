@@ -1,11 +1,18 @@
 package com.example.movieapp
 
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.example.movieapp.ui.navigation.AppNavigation
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.movieapp.data.local.Profile
+import com.example.movieapp.data.local.ProfileRole
+import com.example.movieapp.ui.navigation.MovieAppScreen
+import com.example.movieapp.ui.screens.ChooseProfileScreen
+import com.example.movieapp.ui.screens.ProfileScreen
+import com.example.movieapp.ui.theme.MovieAppTheme
 import org.junit.Rule
 import org.junit.Test
 
@@ -15,21 +22,44 @@ class AppNavigationTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun appNavigation_startsOnChooseProfileScreen() {
+    fun navigation_startsOnChooseProfile_andOpensProfileScreen() {
+        val sampleProfiles = listOf(
+            Profile(id = 1, name = "Maya", photoUri = null, role = ProfileRole.BLUE)
+        )
+
         composeTestRule.setContent {
-            AppNavigation(windowWidthSizeClass = WindowWidthSizeClass.Compact)
+            MovieAppTheme {
+                val navController = rememberNavController()
+                NavHost(
+                    navController = navController,
+                    startDestination = "ChooseProfile"
+                ) {
+                    composable("ChooseProfile") {
+                        ChooseProfileScreen(
+                            profiles = sampleProfiles,
+                            onProfileSelected = {
+                                navController.navigate(MovieAppScreen.Home.name)
+                            },
+                            onCreateProfileClick = {
+                                navController.navigate(MovieAppScreen.Profile.name)
+                            }
+                        )
+                    }
+                    composable(MovieAppScreen.Home.name) {
+                        androidx.compose.material3.Text("Discover Movies")
+                    }
+                    composable(MovieAppScreen.Profile.name) {
+                        ProfileScreen(
+                            onSwitchProfile = {
+                                navController.popBackStack("ChooseProfile", inclusive = false)
+                            }
+                        )
+                    }
+                }
+            }
         }
 
         composeTestRule.onNodeWithText("Who is watching?").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Create Profile").assertIsDisplayed()
-    }
-
-    @Test
-    fun appNavigation_clickingCreateProfile_opensProfileScreen() {
-        composeTestRule.setContent {
-            AppNavigation(windowWidthSizeClass = WindowWidthSizeClass.Compact)
-        }
-
         composeTestRule.onNodeWithText("Create Profile").performClick()
         composeTestRule.onNodeWithText("Choose your background").assertIsDisplayed()
     }

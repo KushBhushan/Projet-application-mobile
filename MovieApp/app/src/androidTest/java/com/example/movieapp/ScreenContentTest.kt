@@ -19,7 +19,7 @@ class ScreenContentTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun chooseProfileScreen_displaysProfilesAndColors() {
+    fun chooseProfileScreen_displaysProfilesAndRoles() {
         val sampleProfiles = listOf(
             Profile(id = 1, name = "Maya", photoUri = null, role = ProfileRole.BLUE),
             Profile(id = 2, name = "Leo", photoUri = null, role = ProfileRole.PURPLE)
